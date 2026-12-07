@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentPro – LIC Agent Management Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Login / Register Overlay -->
+  <div id="auth-screen" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo"><i class="fa-solid fa-landmark"></i> AgentPro</div>
+      <p class="auth-subtitle">LIC Agent Management Portal</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Agent Name / Email</label>
+          <input type="text" id="auth-user" value="Rajesh Kumar" required />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="auth-role">
+            <option value="Agent">LIC Agent</option>
+            <option value="Admin">Branch Admin</option>
+            <option value="Manager">Development Officer / Manager</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" value="password123" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Login to Portal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper -->
+  <div id="app-wrapper" class="app-container hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-landmark"></i>
+        <span>AgentPro</span>
+        <button class="close-sidebar" id="close-sidebar"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="#" class="nav-item" data-target="clients"><i class="fa-solid fa-users"></i> Client Management</a></li>
+        <li><a href="#" class="nav-item" data-target="policies"><i class="fa-solid fa-file-shield"></i> Policy Management</a></li>
+        <li><a href="#" class="nav-item" data-target="premiums"><i class="fa-solid fa-indian-rupee-sign"></i> Premium Tracking</a></li>
+        <li><a href="#" class="nav-item" data-target="commission"><i class="fa-solid fa-calculator"></i> Commission Calculator</a></li>
+        <li><a href="#" class="nav-item" data-target="renewals"><i class="fa-solid fa-rotate"></i> Renewal Management</a></li>
+        <li><a href="#" class="nav-item" data-target="claims"><i class="fa-solid fa-hand-holding-medical"></i> Claims Management</a></li>
+        <li><a href="#" class="nav-item" data-target="leads"><i class="fa-solid fa-user-plus"></i> Lead Management</a></li>
+        <li><a href="#" class="nav-item" data-target="reports"><i class="fa-solid fa-file-invoice"></i> Performance Reports</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <button id="reset-demo-btn" class="btn btn-outline btn-sm btn-block">Reset Sample Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-left">
+          <button id="menu-toggle" class="menu-btn"><i class="fa-solid fa-bars"></i></button>
+          <h2 id="page-title">Dashboard Overview</h2>
+        </div>
+        <div class="top-right">
+          <span class="user-badge" id="logged-user-badge"><i class="fa-solid fa-user-tie"></i> Rajesh Kumar (Agent)</span>
+          <button id="logout-btn" class="btn btn-outline btn-sm">Logout</button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="module-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+            <div>
+              <p class="kpi-label">Total Clients</p>
+              <h3 id="kpi-clients">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-file-contract"></i></div>
+            <div>
+              <p class="kpi-label">Active Policies</p>
+              <h3 id="kpi-policies">0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div>
+              <p class="kpi-label">Premium Collected</p>
+              <h3 id="kpi-premiums">₹0</h3>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+            <div>
+              <p class="kpi-label">Total Commission</p>
+              <h3 id="kpi-commission">₹0</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Policy Distribution by Plan</h3>
+            <div id="policy-breakdown" class="breakdown-list"></div>
+          </div>
+          <div class="card">
+            <h3>Commission Rate Slab (LIC Standard)</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>Policy Tenure Year</th><th>Commission Rate</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Year 1 (First Year)</td><td><span class="badge badge-blue">25%</span></td></tr>
+                <tr><td>Year 2</td><td><span class="badge badge-blue">15%</span></td></tr>
+                <tr><td>Year 3 – 5</td><td><span class="badge badge-blue">10%</span></td></tr>
+                <tr><td>Renewal (Year 6+)</td><td><span class="badge badge-green">5%</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CLIENT MANAGEMENT (CRUD) -->
+      <section id="clients" class="module-section">
+        <div class="section-header">
+          <input type="text" id="client-search" class="search-input" placeholder="Search client by name, phone, or nominee..." />
+          <button class="btn btn-primary" onclick="openClientModal()"><i class="fa-solid fa-plus"></i> Add Client</button>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Name</th><th>Contact</th><th>Address</th><th>Nominee (Relation)</th><th>Medical History</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. POLICY MANAGEMENT (CRUD) -->
+      <section id="policies" class="module-section">
+        <div class="section-header">
+          <div class="filter-group">
+            <select id="policy-type-filter" class="search-input">
+              <option value="All">All Policy Types</option>
+              <option value="Endowment Plan">Endowment Plan</option>
+              <option value="Health Insurance">Health Insurance</option>
+              <option value="Money Back Plan">Money Back Plan</option>
+              <option value="Child Plan">Child Plan</option>
+              <option value="Pension Plan">Pension Plan</option>
+              <option value="Term Insurance">Term Insurance</option>
+            </select>
+            <select id="policy-status-filter" class="search-input">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+              <option value="Matured">Matured</option>
+              <option value="Lapsed">Lapsed</option>
+              <option value="Renewal Due">Renewal Due</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openPolicyModal()"><i class="fa-solid fa-plus"></i> Create Policy</button>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Policy ID</th><th>Client</th><th>Policy Type</th><th>Premium</th><th>Term</th><th>Sum Assured</th><th>Period</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="policies-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. PREMIUM TRACKING -->
+      <section id="premiums" class="module-section">
+        <div class="card mb-20">
+          <h3>Record New Premium Payment</h3>
+          <form id="premium-form" class="inline-form">
+            <select id="prem-policy-id" required></select>
+            <input type="number" id="prem-amount" placeholder="Amount (₹)" required />
+            <select id="prem-method">
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Net Banking">Net Banking</option>
+              <option value="Cheque">Cheque</option>
+              <option value="Cash">Cash</option>
+            </select>
+            <input type="date" id="prem-date" required />
+            <select id="prem-status">
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Record Payment</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Receipt ID</th><th>Policy & Client</th><th>Payment Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+            </thead>
+            <tbody id="premiums-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. COMMISSION CALCULATOR & LEDGER -->
+      <section id="commission" class="module-section">
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <h3>Quick Commission Estimator</h3>
+            <form id="calc-form">
+              <div class="form-group">
+                <label>Premium Amount (₹)</label>
+                <input type="number" id="calc-premium" value="25000" required />
+              </div>
+              <div class="form-group">
+                <label>Policy Year</label>
+                <select id="calc-year">
+                  <option value="25">Year 1 (25%)</option>
+                  <option value="15">Year 2 (15%)</option>
+                  <option value="10">Year 3 - 5 (10%)</option>
+                  <option value="5">Renewal / Year 6+ (5%)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Calculate Commission</button>
+            </form>
+            <div id="calc-output" class="calc-result">
+              Estimated Commission: <strong>₹6,250</strong> (25%)
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Log Policy Commission</h3>
+            <form id="add-comm-form">
+              <div class="form-group">
+                <label>Select Policy</label>
+                <select id="comm-policy-id" required></select>
+              </div>
+              <div class="form-group">
+                <label>Policy Year Slab</label>
+                <select id="comm-rate">
+                  <option value="25">Year 1 – 25%</option>
+                  <option value="15">Year 2 – 15%</option>
+                  <option value="10">Year 3-5 – 10%</option>
+                  <option value="5">Renewal – 5%</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Add to Commission Ledger</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card table-responsive">
+          <h3>Commission Earnings History</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Policy & Client</th><th>Premium</th><th>Rate</th><th>Commission Earned</th><th>Paid Date</th></tr>
+            </thead>
+            <tbody id="commissions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. RENEWAL MANAGEMENT -->
+      <section id="renewals" class="module-section">
+        <div class="card table-responsive">
+          <h3>Upcoming & Due Policy Renewals</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Policy ID</th><th>Client</th><th>Plan</th><th>Renewal Date</th><th>Premium Due</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="renewals-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. CLAIMS MANAGEMENT -->
+      <section id="claims" class="module-section">
+        <div class="card mb-20">
+          <h3>Register Insurance Claim</h3>
+          <form id="claim-form" class="inline-form">
+            <select id="claim-policy-id" required></select>
+            <input type="number" id="claim-amount" placeholder="Claim Amount (₹)" required />
+            <input type="text" id="claim-desc" placeholder="Reason / Description" required />
+            <button type="submit" class="btn btn-primary">Submit Claim</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Claim ID</th><th>Policy & Client</th><th>Date</th><th>Amount</th><th>Description</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="claims-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. LEAD MANAGEMENT -->
+      <section id="leads" class="module-section">
+        <div class="card mb-20">
+          <h3>Add Prospective Lead</h3>
+          <form id="lead-form" class="inline-form">
+            <input type="text" id="lead-name" placeholder="Prospect Name" required />
+            <input type="text" id="lead-contact" placeholder="Phone or Email" required />
+            <select id="lead-interest">
+              <option value="Endowment Plan">Endowment Plan</option>
+              <option value="Term Insurance">Term Insurance</option>
+              <option value="Health Insurance">Health Insurance</option>
+              <option value="Child Plan">Child Plan</option>
+              <option value="Pension Plan">Pension Plan</option>
+            </select>
+            <input type="date" id="lead-followup" required />
+            <button type="submit" class="btn btn-primary">Add Lead</button>
+          </form>
+        </div>
+        <div class="card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr><th>Lead ID</th><th>Name</th><th>Contact</th><th>Interested Plan</th><th>Follow-up</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. PERFORMANCE REPORTS -->
+      <section id="reports" class="module-section">
+        <div class="section-header">
+          <h3>Agent Performance Summary Report</h3>
+          <button class="btn btn-primary" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Export CSV Report</button>
+        </div>
+        <div class="kpi-grid" id="report-summary-cards"></div>
+        <div class="card table-responsive">
+          <h3>Plan-Wise Sales & Commission Breakdown</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>Policy Plan</th><th>Policies Sold</th><th>Total Sum Assured</th><th>Annual Premium Volume</th></tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Client Modal -->
+  <div id="client-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="client-modal-title">Add New Client</h3>
+      <form id="client-form">
+        <input type="hidden" id="client-id" />
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="client-name" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="client-email" required />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="client-phone" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="client-address" required />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nominee Name</label>
+            <input type="text" id="client-nominee" required />
+          </div>
+          <div class="form-group">
+            <label>Nominee Relation</label>
+            <input type="text" id="client-relation" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Medical History</label>
+          <input type="text" id="client-medical" value="No major issues" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Policy Modal -->
+  <div id="policy-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="policy-modal-title">Create New Policy</h3>
+      <form id="policy-form">
+        <input type="hidden" id="policy-id" />
+        <div class="form-group">
+          <label>Select Client</label>
+          <select id="policy-client-id" required></select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Policy Type</label>
+            <select id="policy-type">
+              <option value="Endowment Plan">Endowment Plan</option>
+              <option value="Health Insurance">Health Insurance</option>
+              <option value="Money Back Plan">Money Back Plan</option>
+              <option value="Child Plan">Child Plan</option>
+              <option value="Pension Plan">Pension Plan</option>
+              <option value="Term Insurance">Term Insurance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="policy-status">
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+              <option value="Renewal Due">Renewal Due</option>
+              <option value="Matured">Matured</option>
+              <option value="Lapsed">Lapsed</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Annual Premium (₹)</label>
+            <input type="number" id="policy-premium" required />
+          </div>
+          <div class="form-group">
+            <label>Term (Years)</label>
+            <input type="number" id="policy-term" required />
+          </div>
+          <div class="form-group">
+            <label>Sum Assured (₹)</label>
+            <input type="number" id="policy-sum" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="policy-start" required />
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="policy-end" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Policy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

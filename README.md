@@ -11,7 +11,7 @@ A responsive, frontend-only web application built for LIC agents to streamline c
 ## 🔗 Project Links
 * **Live Demo:** `[Insert Your GitHub Pages / Vercel URL Here]`
 * **Video Walkthrough:** `[Insert Your YouTube Demo Video URL Here]`
-* **GitHub Repository:** `[Insert Your GitHub Repository URL Here]`
+* **GitHub Repository:** `[https://github.com/Hariharan417/LIC-agent-portal.git]`
 
 ---
 
